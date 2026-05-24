@@ -1,0 +1,152 @@
+{
+  "name": "15m / BTC_Tracker",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 15
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -608,
+        -32
+      ],
+      "id": "7d40e8ac-70fb-46ab-b514-e5f24a69f4cd",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "url": "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -400,
+        -32
+      ],
+      "id": "037f5718-26b0-4c4d-85e3-79504fec11a6",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "50dee1b5-b08b-4ce0-8769-a88b9ba43b8c",
+              "leftValue": "={{ $json.bitcoin.usd }}",
+              "rightValue": 80000,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            },
+            {
+              "id": "0338b7b0-6de7-4947-8029-d93a16cf006d",
+              "leftValue": "={{ $json.bitcoin.usd }}",
+              "rightValue": 70000,
+              "operator": {
+                "type": "number",
+                "operation": "lt"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -192,
+        -32
+      ],
+      "id": "a319d3cc-5284-4eff-afce-49fce3130ba1",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "chatId": "7849719765",
+        "text": "=🚨 BTC Alert!\nAktuell: {{ $json.bitcoin.usd }}$",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        16,
+        -128
+      ],
+      "id": "3f7887c6-95fc-49ac-9eb7-007b6f729553",
+      "name": "Send a text message",
+      "webhookId": "622c7b8e-e253-4155-97d0-ca2defffac31",
+      "credentials": {
+        "telegramApi": {
+          "id": "1YmtYDhuAOXaWHAT",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "6f2a4bc1-5dc5-47fb-bf3c-8e6e618aad7f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e54100722d030f36a1156d5b4c7f4de2f7ff66cd146587cc70433a36a173f20d"
+  },
+  "id": "8dlP7WxZqISukMmz",
+  "tags": []
+}
